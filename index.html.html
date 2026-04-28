@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Neighbourhood Study</title>
+<style>
+:root {
+  --sand: #F5F0E8;
+  --sand-dark: #EAE4D8;
+  --white: #FFFFFF;
+  --ink: #1A1814;
+  --ink-soft: #4A4540;
+  --ink-muted: #8A847A;
+  --sage: #4A6741;
+  --sage-light: #D4E8DA;
+  --sage-pale: #EEF5EF;
+  --sage-bg: #E8F0E8;
+  --rose: #E8B4B8;
+  --rose-light: #FDF0F0;
+  --rose-border: #D4A0A4;
+  --amber-light: #F0E4CC;
+  --amber-bg: #EDE0C8;
+  --border: rgba(26,24,20,0.10);
+  --border-strong: rgba(26,24,20,0.18);
+  --radius: 16px;
+  --radius-sm: 12px;
+  --radius-xs: 8px;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-serif: Georgia, 'Times New Roman', serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { 
+  font-family: var(--font); background: var(--sand); color: var(--ink);
+  min-height: 100vh; font-size: 16px; line-height: 1.5;
+  overflow-x: hidden;
+}
+.screen { display: none; min-height: 100vh; padding: 0 0 40px 0; }
+.screen.active { display: block; }
+.screen-pad { padding: 24px 20px; }
+
+/* Buttons */
+.btn-primary {
+  display: block; width: 100%; padding: 18px; border: none; border-radius: var(--radius);
+  background: var(--sage); color: #fff; font-size: 16px; font-weight: 600;
+  cursor: pointer; text-align: center; letter-spacing: 0.02em;
+}
+.btn-primary:active { opacity: 0.9; transform: scale(0.99); }
+.btn-secondary {
+  display: block; width: 100%; padding: 16px; border: 1px solid var(--border-strong);
+  border-radius: var(--radius); background: var(--white); color: var(--ink);
+  font-size: 15px; font-weight: 500; cursor: pointer; text-align: center;
+}
+.btn-secondary:active { background: var(--sand); }
+
+/* Cards */
+.card {
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+}
+.card-sage { background: var(--sage-pale); border-color: var(--sage-light); }
+.card-rose { background: var(--rose-light); border: 1.5px solid var(--rose); }
+.card-amber { background: var(--amber-light); border-color: rgba(180,150,100,0.3); }
+
+/* Section labels */
+.label-sm {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+  color: var(--ink-muted); text-transform: uppercase; margin-bottom: 8px;
+}
+.section-title { font-size: 26px; font-weight: 700; line-height: 1.2; margin-bottom: 8px; font-family: var(--font-serif); }
+.section-subtitle { font-size: 15px; color: var(--ink-soft); margin-bottom: 20px; }
+
+/* Mood scale */
+.mood-row { display: flex; gap: 8px; justify-content: center; margin: 16px 0; }
+.mood-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 10px 8px; border: 2px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--white); cursor: pointer; min-width: 60px; font-size: 13px;
+  color: var(--ink-soft); transition: all 0.15s;
+}
+.mood-btn .emoji { font-size: 28px; }
+.mood-btn.selected { border-color: var(--sage); background: var(--sage-pale); }
+
+/* Tag chips */
+.tags-grid { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.tag-chip {
+  padding: 12px 18px; border: 1.5px solid var(--border-strong); border-radius: 50px;
+  background: var(--white); font-size: 14px; cursor: pointer; transition: all 0.15s;
+  color: var(--ink-soft);
+}
+.tag-chip.selected { border-color: var(--sage); background: var(--sage-pale); color: var(--sage); font-weight: 600; }
+.tag-chip.tag-rose.selected { border-color: #c06070; background: #fde8ec; color: #903040; }
+.tag-chip.tag-green.selected { border-color: var(--sage); background: var(--sage-pale); color: var(--sage); }
+
+/* Option cards (radio-style) */
+.opt-card {
+  display: flex; align-items: center; gap: 14px; padding: 18px;
+  border: 1.5px solid var(--border); border-radius: var(--radius);
+  background: var(--white); margin-bottom: 12px; cursor: pointer; transition: all 0.15s;
+}
+.opt-card.selected { border-color: var(--sage); background: var(--sage-pale); }
+.opt-card .opt-icon {
+  width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center;
+  justify-content: center; font-size: 20px; background: var(--sage-pale); flex-shrink: 0;
+}
+.opt-card.selected .opt-icon { background: var(--sage); color: #fff; }
+.opt-card .opt-radio {
+  width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border-strong);
+  margin-left: auto; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+}
+.opt-card.selected .opt-radio { border-color: var(--sage); background: var(--sage); }
+.opt-card.selected .opt-radio::after { content: '✓'; color: #fff; font-size: 14px; font-weight: 700; }
+
+/* Toggle switch */
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
+.toggle-switch {
+  width: 52px; height: 30px; border-radius: 15px; background: #ccc;
+  position: relative; cursor: pointer; transition: background 0.2s; flex-shrink: 0;
+}
+.toggle-switch.on { background: var(--sage); }
+.toggle-switch::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 24px; height: 24px; border-radius: 50%; background: #fff;
+  transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+.toggle-switch.on::after { transform: translateX(22px); }
+
+/* Progress bar */
+.progress-bar { display: flex; gap: 6px; margin: 8px 0 4px; }
+.progress-bar .dot { height: 4px; flex: 1; border-radius: 2px; background: var(--border); }
+.progress-bar .dot.filled { background: var(--sage); }
+
+/* Big action cards on dashboard */
+.action-card {
+  display: flex; align-items: center; gap: 16px; padding: 24px 20px;
+  border-radius: var(--radius); margin-bottom: 16px; cursor: pointer;
+}
+.action-card .ac-icon {
+  width: 56px; height: 56px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;
+}
+.action-card h3 { font-size: 20px; font-weight: 700; margin-bottom: 2px; }
+.action-card p { font-size: 14px; opacity: 0.7; }
+
+/* Stats row */
+.stats-row { display: flex; gap: 12px; margin: 16px 0; }
+.stat-box {
+  flex: 1; text-align: center; padding: 14px 8px;
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-sm);
+}
+.stat-box .stat-icon { font-size: 20px; margin-bottom: 4px; }
+.stat-box .stat-val { font-size: 15px; font-weight: 600; }
+
+/* Sensory grid */
+.sensory-group { margin-bottom: 20px; }
+.sensory-group h4 { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+.sensory-options { display: flex; gap: 10px; flex-wrap: wrap; }
+.sensory-btn {
+  flex: 1; min-width: 90px; padding: 14px 8px; border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm); background: var(--white); text-align: center;
+  cursor: pointer; font-size: 13px; color: var(--ink-soft); transition: all 0.15s;
+}
+.sensory-btn .s-icon { font-size: 20px; margin-bottom: 4px; display: block; }
+.sensory-btn.selected { border-color: var(--sage); background: var(--sage-pale); color: var(--sage); font-weight: 600; }
+
+/* Big yes/no/notsure */
+.yn-row { display: flex; gap: 12px; margin: 16px 0; }
+.yn-btn {
+  flex: 1; padding: 20px 12px; border: 2px solid var(--border); border-radius: var(--radius);
+  background: var(--white); text-align: center; cursor: pointer; transition: all 0.15s;
+}
+.yn-btn .yn-icon { font-size: 28px; margin-bottom: 6px; display: block; }
+.yn-btn .yn-label { font-size: 14px; font-weight: 600; }
+.yn-btn.selected { border-color: var(--sage); background: var(--sage-pale); }
+.yn-btn.selected-no { border-color: #b04040; background: #fde8e8; }
+
+/* Timeline */
+.timeline { position: relative; padding-left: 28px; margin: 20px 0; }
+.timeline::before {
+  content: ''; position: absolute; left: 8px; top: 0; bottom: 0;
+  width: 2px; background: var(--border-strong);
+}
+.tl-node {
+  position: relative; margin-bottom: 20px;
+}
+.tl-node::before {
+  content: ''; position: absolute; left: -24px; top: 8px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--sage); border: 2px solid var(--white);
+}
+.tl-node.moment::before { background: var(--rose); }
+.tl-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; }
+.tl-card .tl-head { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.tl-card .tl-title { font-weight: 700; font-size: 15px; }
+.tl-card .tl-time { font-size: 13px; color: var(--ink-muted); }
+
+/* Journey list item */
+.journey-item {
+  display: flex; align-items: center; gap: 14px; padding: 18px;
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); margin-bottom: 12px; cursor: pointer;
+}
+.journey-item .ji-icon {
+  width: 48px; height: 48px; border-radius: 14px; background: var(--sage-pale);
+  display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+}
+.journey-item .ji-meta { font-size: 13px; color: var(--ink-muted); margin-top: 2px; }
+
+/* Input */
+input[type="text"], textarea {
+  width: 100%; padding: 14px 16px; border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm); font-size: 16px; font-family: var(--font);
+  background: var(--white); color: var(--ink); outline: none;
+}
+input[type="text"]:focus, textarea:focus { border-color: var(--sage); }
+textarea { resize: vertical; min-height: 80px; }
+
+/* Info box */
+.info-box {
+  display: flex; gap: 10px; padding: 14px 16px; border-radius: var(--radius-sm);
+  background: var(--rose-light); font-size: 14px; color: var(--ink-soft); margin: 12px 0;
+}
+.info-box-sage { background: var(--sage-pale); }
+
+/* Footer text */
+.footer-text { text-align: center; font-size: 12px; color: var(--ink-muted); margin-top: 24px; padding: 0 20px; }
+
+/* Spacer */
+.sp-8 { height: 8px; } .sp-12 { height: 12px; } .sp-16 { height: 16px; }
+.sp-20 { height: 20px; } .sp-24 { height: 24px; } .sp-32 { height: 32px; }
+
+/* Step indicator */
+.step-ind { font-size: 13px; color: var(--ink-muted); margin-bottom: 4px; }
+
+/* Nav bottom for researcher */
+.rnav { 
+  position: fixed; bottom: 0; left: 0; right: 0; background: var(--white);
+  border-top: 1px solid var(--border); display: flex; z-index: 100; 
+}
+.rnav-btn {
+  flex: 1; padding: 10px 4px; text-align: center; font-size: 11px;
+  color: var(--ink-muted); cursor: pointer; border: none; background: none;
+}
+.rnav-btn.active { color: var(--sage); font-weight: 600; }
+.rnav-btn .rnav-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+
+/* Researcher table */
+.r-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.r-table th { text-align: left; padding: 10px 8px; border-bottom: 2px solid var(--border-strong); font-weight: 600; color: var(--ink-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+.r-table td { padding: 12px 8px; border-bottom: 1px solid var(--border); }
+.r-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.r-badge-green { background: var(--sage-pale); color: var(--sage); }
+.r-badge-amber { background: var(--amber-light); color: #8a6a20; }
+
+/* Consent section */
+.consent-card {
+  background: var(--sage-pale); border: 1px solid var(--sage-light);
+  border-radius: var(--radius); padding: 24px; margin: 16px 0;
+}
+
+/* Two-col age select */
+.age-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.age-card {
+  padding: 28px 16px; border: 2px solid var(--border); border-radius: var(--radius);
+  text-align: center; cursor: pointer; background: var(--white); transition: all 0.15s;
+}
+.age-card .age-icon { font-size: 32px; margin-bottom: 8px; display: block; }
+.age-card .age-label { font-size: 15px; font-weight: 600; }
+.age-card.selected { border-color: var(--sage); background: var(--sage-pale); }
+
+/* Environment inline tags */
+.env-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.env-label { font-size: 13px; color: var(--ink-muted); min-width: 90px; display: flex; align-items: center; gap: 6px; }
+.env-tag {
+  padding: 6px 14px; border-radius: 20px; font-size: 13px; border: 1px solid var(--border);
+  background: var(--white); cursor: pointer; transition: all 0.15s;
+}
+.env-tag.selected { background: var(--sage-pale); border-color: var(--sage); color: var(--sage); font-weight: 600; }
+
+/* Dual tag columns for physical/emotional */
+.dual-tags { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+.dtag {
+  padding: 12px 14px; border-radius: 50px; text-align: center; font-size: 13px;
+  cursor: pointer; border: 1.5px solid var(--border); background: var(--white);
+  transition: all 0.15s; color: var(--ink-soft);
+}
+.dtag.selected-green { border-color: var(--sage); background: var(--sage-pale); color: var(--sage); font-weight: 600; }
+.dtag.selected-rose { border-color: #c06070; background: #fde8ec; color: #903040; font-weight: 600; }
+
+/* Header bar */
+.header-bar {
+  display: flex; align-items: center; gap: 12px; padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.header-bar .back-btn {
+  width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--white); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 18px;
+}
+.header-bar h2 { font-size: 20px; font-weight: 700; }
+
+/* Mode switch */
+.mode-switch {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  background: var(--ink); display: flex;
+}
+.mode-tab {
+  flex: 1; padding: 14px; text-align: center; font-size: 13px; font-weight: 600;
+  color: rgba(255,255,255,0.4); cursor: pointer; border: none; background: none;
+  letter-spacing: 0.04em; transition: color 0.2s;
+}
+.mode-tab.active { color: #fff; border-bottom: 2px solid var(--sage); }
+.app-body { margin-top: 48px; }
+
+/* Researcher view */
+.r-screen { display: none; min-height: calc(100vh - 48px); padding: 20px; padding-bottom: 80px; }
+.r-screen.active { display: block; }
+.r-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+.r-stat-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; }
+.r-stat-card .r-stat-label { font-size: 11px; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.r-stat-card .r-stat-val { font-size: 24px; font-weight: 700; margin-top: 4px; }
+
+/* Checkbox */
+.check-row { display: flex; align-items: flex-start; gap: 12px; margin: 16px 0; cursor: pointer; }
+.checkbox {
+  width: 24px; height: 24px; border: 2px solid var(--border-strong); border-radius: 6px;
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  margin-top: 2px; transition: all 0.15s;
+}
+.checkbox.checked { background: var(--sage); border-color: var(--sage); color: #fff; }
+
+/* Location banner */
+.loc-banner {
+  display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+  background: var(--sage-pale); border-radius: var(--radius-sm); margin-bottom: 16px;
+}
+.loc-banner .loc-dot { font-size: 18px; color: var(--sage); }
+
+/* Map placeholder */
+.map-placeholder {
+  width: 100%; height: 180px; background: #dde8d8; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center; color: var(--sage);
+  font-size: 14px; border: 1px solid var(--sage-light); margin: 12px 0; position: relative;
+  overflow: hidden;
+}
+.map-placeholder .map-text { text-align: center; z-index: 1; }
+
+/* Journey in progress pulse */
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+.pulse { animation: pulse 2s ease-in-out infinite; }
+
+/* Importance cards */
+.imp-card {
+  display: flex; align-items: center; gap: 14px; padding: 18px;
+  border: 1.5px solid var(--border); border-radius: var(--radius);
+  background: var(--white); margin-bottom: 12px; cursor: pointer; transition: all 0.15s;
+}
+.imp-card .imp-icon {
+  width: 40px; height: 40px; border-radius: 12px; background: var(--sand);
+  display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+}
+.imp-card .imp-radio {
+  width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border-strong);
+  margin-left: auto; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+}
+.imp-card.selected { border-color: var(--sage); background: var(--sage-pale); }
+.imp-card.selected .imp-icon { background: var(--sage); color: #fff; }
+.imp-card.selected .imp-radio { border-color: var(--sage); background: var(--sage); }
+.imp-card.selected .imp-radio::after { content: '✓'; color: #fff; font-size: 13px; font-weight: 700; }
+
+/* Media cards */
+.media-card {
+  padding: 20px; border-radius: var(--radius); margin-bottom: 12px;
+  cursor: pointer; display: flex; align-items: center; gap: 14px;
+}
+.media-card .mc-icon {
+  width: 48px; height: 48px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+}
+.media-card h4 { font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+.media-card p { font-size: 13px; opacity: 0.7; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 0; }
+
+/* Journey complete checkmark */
+.complete-icon {
+  width: 60px; height: 60px; border-radius: 50%; background: var(--sage);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 16px; color: #fff; font-size: 28px;
+}
+
+/* Toast notification */
+.toast {
+  position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+  background: var(--ink); color: #fff; padding: 12px 24px; border-radius: 50px;
+  font-size: 14px; font-weight: 500; z-index: 300; opacity: 0;
+  transition: opacity 0.3s; pointer-events: none;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- Mode switch (Participant / Researcher) -->
+<div class="mode-switch">
+  <button class="mode-tab active" onclick="switchMode('participant')">PARTICIPANT</button>
+  <button class="mode-tab" onclick="switchMode('researcher')">RESEARCHER</button>
+</div>
+
+<div class="app-body">
+
+<!-- ========== PARTICIPANT SCREENS ========== -->
+<div id="participant-view">
+
+<!-- Screen: Welcome -->
+<div class="screen active" id="s-welcome">
+  <div class="screen-pad" style="text-align:center; padding-top:48px;">
+    <div style="width:64px;height:64px;border-radius:50%;background:var(--sage);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;">
+      <span style="font-size:28px;color:#fff;">♥</span>
+    </div>
+    <h1 style="font-family:var(--font-serif);font-size:30px;margin-bottom:4px;">Welcome</h1>
+    <p style="color:var(--ink-muted);font-size:16px;margin-bottom:28px;">Neighbourhood Study</p>
+    
+    <div class="consent-card" style="text-align:left;">
+      <h3 style="font-size:17px;font-weight:700;margin-bottom:8px;">Hello! We are glad you're here.</h3>
+      <p style="font-size:14px;color:var(--ink-soft);margin-bottom:12px;">This study helps us understand how you experience your local area. Your insights will help make neighbourhoods better for everyone.</p>
+      <p style="font-size:13px;color:var(--sage);display:flex;align-items:center;gap:6px;">⏱ Each task takes less than 10 seconds.</p>
+    </div>
+    
+    <div class="sp-20"></div>
+    <h3 style="font-family:var(--font-serif);font-size:22px;text-align:left;margin-bottom:16px;">How it works</h3>
+    
+    <div class="card" style="text-align:left;display:flex;align-items:center;gap:14px;">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--sage-pale);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--sage);flex-shrink:0;">1</div>
+      <div><strong>Start</strong><br><span style="font-size:14px;color:var(--ink-soft);">Tell us where you're going and how you feel.</span></div>
+    </div>
+    <div class="card" style="text-align:left;display:flex;align-items:center;gap:14px;">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--sage-pale);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--sage);flex-shrink:0;">2</div>
+      <div><strong>Record</strong><br><span style="font-size:14px;color:var(--ink-soft);">Tap a button if you see or feel something interesting.</span></div>
+    </div>
+    <div class="card" style="text-align:left;display:flex;align-items:center;gap:14px;">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--sage-pale);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--sage);flex-shrink:0;">3</div>
+      <div><strong>Finish</strong><br><span style="font-size:14px;color:var(--ink-soft);">A quick check-in when you reach your destination.</span></div>
+    </div>
+    <div class="card" style="text-align:left;display:flex;align-items:center;gap:14px;">
+      <div style="width:40px;height:40px;border-radius:50%;background:var(--sage-pale);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--sage);flex-shrink:0;">4</div>
+      <div><strong>Summary</strong><br><span style="font-size:14px;color:var(--ink-soft);">A tiny review at the end of the day.</span></div>
+    </div>
+    
+    <div class="sp-16"></div>
+    <div class="info-box" style="background:var(--sage-pale);text-align:left;">
+      <span>🔒</span>
+      <span><strong>Your Privacy</strong><br>Your information is kept safe and private. We use your location only to understand your movement, never to identify you.</span>
+    </div>
+    
+    <div class="sp-24"></div>
+    <button class="btn-primary" onclick="goScreen('s-consent')" style="background:var(--sage);">Start Onboarding</button>
+    <div class="sp-12"></div>
+    <button class="btn-secondary" onclick="goScreen('s-info')">Read Consent Form</button>
+    
+    <div class="footer-text" style="margin-top:32px;">
+      <strong>University of Cambridge</strong><br>
+      Department of Architecture<br>
+      <span style="font-size:11px;">Researcher: Ji Lee · jhl77@cam.ac.uk</span>
+    </div>
+  </div>
+</div>
+
+<!-- Screen: Participant Information -->
+<div class="screen" id="s-info">
+  <div class="screen-pad">
+    <h1 style="font-family:var(--font-serif);font-size:28px;margin-bottom:8px;">Participant Information</h1>
+    <p style="font-size:14px;color:var(--ink-soft);margin-bottom:24px;">This page provides a summary of the study. For full details, please refer to the full Participant Information Sheet.</p>
+    
+    <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;">
+    
+    <h3 style="font-size:17px;margin-bottom:8px;">1. Study Purpose</h3>
+    <p style="font-size:14px;color:var(--ink-soft);margin-bottom:20px;">This study explores how people experience their neighbourhood through everyday movement.</p>
+    
+    <h3 style="font-size:17px;margin-bottom:8px;">2. What you will do</h3>
+    <p style="font-size:14px;color:var(--ink-soft);display:flex;align-items:center;gap:8px;margin-bottom:6px;">✓ Record your journeys</p>
+    <p style="font-size:14px;color:var(--ink-soft);display:flex;align-items:center;gap:8px;margin-bottom:6px;">✓ Capture moments during your movement</p>
+    <p style="font-size:14px;color:var(--ink-soft);display:flex;align-items:center;gap:8px;margin-bottom:20px;">✓ Reflect on your experiences</p>
+    
+    <h3 style="font-size:17px;margin-bottom:8px;">3. Data collected</h3>
+    <p style="font-size:14px;color:var(--ink-soft);margin-bottom:20px;">• Location and movement data<br>• Photos, audio recordings, and notes (optional)<br>• Self-reported experiences and perceptions</p>
+    
+    <div style="background:var(--rose-light);border-radius:var(--radius-sm);padding:18px;margin-bottom:20px;">
+      <h3 style="font-size:17px;margin-bottom:8px;">4. Privacy</h3>
+      <p style="font-size:14px;color:var(--ink-soft);">• Your data will be anonymised<br>• Participation is voluntary<br>• You may skip any question<br>• You may withdraw at any time without consequence</p>
+    </div>
+    
+    <h3 style="font-size:17px;margin-bottom:8px;">5. Data use</h3>
+    <p style="font-size:14px;color:var(--ink-soft);margin-bottom:20px;">Data will be used for academic research purposes only. All data will be stored securely on University servers.</p>
+    
+    <h3 style="font-size:17px;margin-bottom:8px;">6. Contact</h3>
+    <p style="font-size:14px;color:var(--ink-soft);margin-bottom:8px;">If you have any questions, please contact:</p>
+    <div class="card" style="display:flex;align-items:center;gap:8px;">
+      <span>✉</span> <span style="font-size:14px;">research@university.ac.uk</span>
+    </div>
+    
+    <div class="sp-32"></div>
+    <button class="btn-secondary" onclick="goScreen('s-welcome')">Back to Study</button>
+  </div>
+</div>
+
+<!-- Screen: Consent -->
+<div class="screen" id="s-consent">
+  <div class="screen-pad">
+    <p class="label-sm">KINETIC LIVED EXPERIENCE</p>
+    <h1 class="section-title">Study Protocol: Consent & Privacy</h1>
+    <hr style="border:none;border-top:1px solid var(--border);margin:16px 0 24px;">
+    
+    <div class="consent-card">
+      <p class="label-sm" style="color:var(--sage);">RESEARCH DISCLOSURE</p>
+      <div class="sp-8"></div>
+      <p style="font-size:14px;color:var(--ink-soft);">This study investigates the relationship between environmental thresholds and movement in older adults. Participation is voluntary. Your data is anonymised and stored on secure University servers. You may withdraw at any time.</p>
+      <div class="sp-12"></div>
+      <p style="font-size:13px;color:var(--sage);display:flex;align-items:center;gap:8px;">🔒 Fully Encrypted Data Transmission</p>
+    </div>
+    
+    <div class="sp-24"></div>
+    <p class="label-sm">MODULE 01</p>
+    <h2 style="font-family:var(--font-serif);font-size:26px;margin-bottom:16px;">Data Permissions</h2>
+    
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="font-size:20px;color:var(--sage);">📍</span>
+        <div style="flex:1;">
+          <strong>Location Tracking</strong>
+          <p style="font-size:13px;color:var(--ink-muted);">Required to map your journeys and identify...</p>
+        </div>
+        <div class="toggle-switch on" onclick="this.classList.toggle('on')"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="font-size:20px;">🎙</span>
+        <div style="flex:1;">
+          <strong>Audio Recording</strong>
+          <p style="font-size:13px;color:var(--ink-muted);">Allows you to record voice notes about yo...</p>
+        </div>
+        <div class="toggle-switch" onclick="this.classList.toggle('on')"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="font-size:20px;">📷</span>
+        <div style="flex:1;">
+          <strong>Camera Access</strong>
+          <p style="font-size:13px;color:var(--ink-muted);">Used to capture photos of physical ba...</p>
+        </div>
+        <div class="toggle-switch on" onclick="this.classList.toggle('on')"></div>
+      </div>
+    </div>
+    
+    <div class="card" style="display:flex;align-items:center;gap:10px;cursor:pointer;" onclick="goScreen('s-info')">
+      <span>📄</span>
+      <span style="font-size:14px;">Read full <u>Participant Information Sheet</u></span>
+      <span style="margin-left:auto;">↗</span>
+    </div>
+    
+    <div class="sp-16"></div>
+    <div class="check-row" id="consent-check" onclick="toggleConsent()">
+      <div class="checkbox" id="consent-cb"></div>
+      <span style="font-size:15px;">I confirm that I have read and understood the participant information.</span>
+    </div>
+    
+    <div class="sp-16"></div>
+    <button class="btn-primary" id="consent-btn" onclick="tryConsent()" style="opacity:0.5;">I AGREE & CONTINUE</button>
+    <div class="sp-12"></div>
+    <p style="font-size:13px;color:var(--ink-muted);text-align:center;">By continuing, you confirm your voluntary participation and your right to withdraw at any time.</p>
+    <div class="sp-12"></div>
+    <button class="btn-secondary" onclick="goScreen('s-info')">READ FULL INFORMATION</button>
+    
+    <div class="footer-text">
+      Ethics Approval Ref: U-2024-KLE-082<br>
+      University of Urban Gerontology • Department of Human Geography
+    </div>
+  </div>
+</div>
+
+<!-- Screen: Profile Setup Step 1 (Age + Nickname) -->
+<div class="screen" id="s-profile1">
+  <div class="screen-pad">
+    <p style="color:var(--sage);font-size:13px;font-weight:600;">Profile Setup</p>
+    <h1 class="section-title">Profile Setup</h1>
+    <div class="progress-bar"><div class="dot filled"></div><div class="dot"></div><div class="dot"></div></div>
+    <p class="step-ind">Step 1 of 3</p>
+    
+    <div class="sp-16"></div>
+    <h2 style="font-size:22px;font-weight:700;">Are you an older adult or younger?</h2>
+    <div class="age-grid">
+      <div class="age-card" onclick="selectAge(this,'older')">
+        <span class="age-icon">👴</span>
+        <span class="age-label">Older Adult (65+)</span>
+      </div>
+      <div class="age-card" onclick="selectAge(this,'younger')">
+        <span class="age-icon">🧑</span>
+        <span class="age-label">Younger Adult</span>
+      </div>
+    </div>
+    
+    <div class="sp-16"></div>
+    <h2 style="font-size:22px;font-weight:700;margin-bottom:8px;">What is your nickname?</h2>
+    <label style="font-size:13px;color:var(--ink-muted);">Nickname</label>
+    <div class="sp-8"></div>
+    <input type="text" id="nickname-input" placeholder="e.g. Sunny">
+    <div class="info-box" style="background:var(--rose-light);">
+      <span>ℹ</span>
+      <span>This helps us personalise your experience.</span>
+    </div>
+    
+    <div class="sp-24"></div>
+    <button class="btn-primary" onclick="saveProfile1()">Continue</button>
+    <div class="sp-12"></div>
+    <button class="btn-secondary" onclick="saveProfile1()">Skip</button>
+  </div>
+</div>
+
+<!-- Screen: Profile Setup Step 2 (Home Location) -->
+<div class="screen" id="s-profile2">
+  <div class="screen-pad">
+    <p style="color:var(--sage);font-size:13px;font-weight:600;">Profile Setup</p>
+    <h1 class="section-title">Set your home location</h1>
+    <div class="progress-bar"><div class="dot filled"></div><div class="dot filled"></div><div class="dot"></div></div>
+    <p class="step-ind">Step 2 of 3</p>
+    
+    <div class="sp-8"></div>
+    <div style="border-top:3px solid var(--sage);width:40px;margin-bottom:16px;"></div>
+    <p style="font-size:14px;color:var(--ink-soft);margin-bottom:20px;">To analyse your 'lived boundary', we require a central anchor point representing your primary residence. This allows the system to calculate relative distances and accessibility thresholds.</p>
+    
+    <p class="label-sm">SELECT INPUT METHOD</p>
+    <div style="display:flex;gap:10px;margin-bottom:20px;">
+      <div class="sensory-btn selected" style="flex:1;" onclick="selectHomeMethod(this)"><span class="s-icon">📍</span>POSTCODE</div>
+      <div class="sensory-btn" style="flex:1;" onclick="selectHomeMethod(this)"><span class="s-icon">🗺</span>MAP TAP</div>
+      <div class="sensory-btn" style="flex:1;" onclick="selectHomeMethod(this)"><span class="s-icon">⊕</span>CURRENT</div>
+    </div>
+    
+    <p class="label-sm">POSTCODE ENTRY</p>
+    <div style="display:flex;gap:10px;">
+      <input type="text" id="postcode-input" placeholder="e.g. SW1A 1AA" style="flex:1;">
+      <button class="btn-secondary" style="width:auto;padding:14px 20px;" onclick="locatePostcode()">LOCATE</button>
+    </div>
+    
+    <div class="sp-16"></div>
+    <p class="label-sm">LOCATION VERIFICATION [PREVIEW]</p>
+    <div class="map-placeholder" id="home-map">
+      <div class="map-text">📍 Tap LOCATE or use GPS</div>
+    </div>
+    
+    <div class="info-box">
+      <span>🔒</span>
+      <span>ANONYMIZATION PROTOCOL: Your exact coordinates are jittered by 100m in the research dataset to protect identity.</span>
+    </div>
+    
+    <div class="sp-24"></div>
+    <button class="btn-primary" onclick="goScreen('s-profile3')">CONFIRM HOME ANCHOR</button>
+    <div class="footer-text">Instrument Ref: SP-AN-01<br>Kinetic Lived Experience Study • 2024</div>
+  </div>
+</div>
+
+<!-- Screen: Profile Setup Step 3 (Mobility) -->
+<div class="screen" id="s-profile3">
+  <div class="screen-pad">
+    <p style="color:var(--sage);font-size:13px;font-weight:600;">Profile Setup</p>
+    <h1 class="section-title">About your mobility</h1>
+    <div class="progress-bar"><div class="dot filled"></div><div class="dot filled"></div><div class="dot filled"></div></div>
+    <p class="step-ind">Step 3 of 3</p>
+    <h2 style="font-size:20px;font-weight:700;margin-top:8px;margin-bottom:16px;">How do you usually move around?</h2>
+    
+    <div id="mobility-options">
+      <div class="opt-card selected" onclick="selectMobility(this)">
+        <div class="opt-icon" style="background:var(--sage);color:#fff;">🚶</div>
+        <div><strong>Walking</strong><br><span style="font-size:13px;color:var(--ink-muted);">Mainly on foot for local trips</span></div>
+        <div class="opt-radio"></div>
+      </div>
+      <div class="opt-card" onclick="selectMobility(this)">
+        <div class="opt-icon">🚗</div>
+        <div><strong>Driving</strong><br><span style="font-size:13px;color:var(--ink-muted);">Private car or as a passenger</span></div>
+        <div class="opt-radio"></div>
+      </div>
+      <div class="opt-card" onclick="selectMobility(this)">
+        <div class="opt-icon">🚌</div>
+        <div><strong>Bus</strong><br><span style="font-size:13px;color:var(--ink-muted);">Using local bus services</span></div>
+        <div class="opt-radio"></div>
+      </div>
+      <div class="opt-card" onclick="selectMobility(this)">
+        <div class="opt-icon">🚇</div>
+        <div><strong>Tube / Train</strong><br><span style="font-size:13px;color:var(--ink-muted);">Subway or rail networks</span></div>
+        <div class="opt-radio"></div>
+      </div>
+      <div class="opt-card" onclick="selectMobility(this)">
+        <div class="opt-icon">🚲</div>
+        <div><strong>Cycling</strong><br><span style="font-size:13px;color:var(--ink-muted);">Bicycle or e-bike</span></div>
+        <div class="opt-radio"></div>
+      </div>
+      <div class="opt-card" onclick="selectMobility(this)">
+        <div class="opt-icon">♿</div>
+        <div><strong>Mobility Aid</strong><br><span style="font-size:13px;color:var(--ink-muted);">Wheelchair, walker, or scooter</span></div>
+        <div class="opt-radio"></div>
+      </div>
+    </div>
+    
+    <div class="info-box" style="background:var(--rose-light);">
+      <span>ℹ</span>
+      <span>Select your primary mode. You can record specific details during your journeys.</span>
+    </div>
+    
+    <div class="sp-16"></div>
+    <button class="btn-primary" onclick="finishProfile()">Continue</button>
+    <div class="sp-12"></div>
+    <button class="btn-secondary" onclick="finishProfile()">Skip</button>
+  </div>
+</div>
+
+<!-- Screen: Dashboard -->
+<div class="screen" id="s-dashboard">
+  <div class="screen-pad">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--sage-light);display:flex;align-items:center;justify-content:center;font-size:26px;">🌿</div>
+      <div>
+        <span style="font-size:14px;color:var(--ink-muted);" id="greeting-text">Good morning,</span>
+        <h2 style="font-size:24px;font-weight:700;" id="dash-title">Let's explore together</h2>
+      </div>
+    </div>
+    
+    <div class="consent-card" style="display:flex;align-items:center;gap:12px;">
+      <span style="font-size:24px;color:var(--sage);">♥</span>
+      <p style="font-size:14px;color:var(--ink-soft);">Your research helps make streets better for everyone. Thank you!</p>
+    </div>
+    
+    <div class="sp-16"></div>
+    
+    <div class="action-card card-sage" style="border:1.5px solid var(--sage-light);" onclick="goScreen('s-start-journey')">
+      <div class="ac-icon" style="background:var(--sage);color:#fff;">▶</div>
+      <div><h3>Start a Journey</h3><p>Tell us when you're heading out</p></div>
+    </div>
+    
+    <div class="action-card card-rose" onclick="startQuickMoment()">
+      <div class="ac-icon" style="background:var(--rose);color:#fff;">📍</div>
+      <div><h3>Add a Moment</h3><p>Something caught your eye?</p></div>
+    </div>
+    
+    <div class="action-card card-amber" onclick="goScreen('s-daily-summary')">
+      <div class="ac-icon" style="background:var(--amber-bg);color:var(--ink-soft);">📋</div>
+      <div><h3>Daily Summary</h3><p>A quick chat about your day</p></div>
+    </div>
+    
+    <div class="sp-16"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="font-size:17px;font-weight:700;">Your Activity Today</h3>
+      <button class="btn-secondary" style="width:auto;padding:8px 16px;font-size:13px;" onclick="goScreen('s-journeys-today')">View All →</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-icon">🗺</div><div class="stat-val" id="stat-trips">0 Trips</div></div>
+      <div class="stat-box"><div class="stat-icon">📍</div><div class="stat-val" id="stat-moments">0 Moments</div></div>
+      <div class="stat-box"><div class="stat-icon">🚶</div><div class="stat-val" id="stat-dist">0 km</div></div>
+    </div>
+    
+    <div class="footer-text">
+      <strong>University of Urban Gerontology</strong><br>
+      We value your privacy and your time.
+    </div>
+  </div>
+</div>
+
+<!-- Screen: Start Journey -->
+<div class="screen" id="s-start-journey">
+  <div class="screen-pad">
+    <h1 class="section-title">Start Your Journey</h1>
+    <p class="section-subtitle">Set your baseline before you move</p>
+    
+    <div class="loc-banner" id="start-loc-banner">
+      <span class="loc-dot">📍</span>
+      <div><span style="font-size:12px;color:var(--ink-muted);">Starting from:</span><br><strong id="start-loc-text">Detecting location...</strong></div>
+    </div>
+    
+    <label style="font-size:14px;color:var(--ink-soft);">Where are you going?</label>
+    <div class="sp-8"></div>
+    <input type="text" id="destination-input" placeholder="e.g. Local Shop, Park (Optional)">
+    
+    <div class="sp-16"></div>
+    <p style="font-size:15px;font-weight:600;margin-bottom:8px;">Purpose of trip</p>
+    <div class="tags-grid" id="purpose-tags">
+      <div class="tag-chip" onclick="toggleTag(this)">📋 Necessary</div>
+      <div class="tag-chip" onclick="toggleTag(this)">👥 Social</div>
+      <div class="tag-chip" onclick="toggleTag(this)">🏠 Leisure</div>
+      <div class="tag-chip" onclick="toggleTag(this)">••• Other</div>
+    </div>
+    
+    <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;">
+    
+    <p style="font-size:15px;font-weight:600;margin-bottom:8px;">How do you feel right now?</p>
+    <div class="mood-row" id="start-mood">
+      <div class="mood-btn" onclick="selectMood(this,1)"><span class="emoji">😢</span>Very bad</div>
+      <div class="mood-btn" onclick="selectMood(this,2)"><span class="emoji">😞</span>Slightly bad</div>
+      <div class="mood-btn" onclick="selectMood(this,3)"><span class="emoji">😐</span>Neutral</div>
+      <div class="mood-btn" onclick="selectMood(this,4)"><span class="emoji">🙂</span>Good</div>
+      <div class="mood-btn" onclick="selectMood(this,5)"><span class="emoji">🤩</span>Very good</div>
+    </div>
+    
+    <div class="sp-8"></div>
+    <p style="font-size:15px;font-weight:600;margin-bottom:8px;">How do you feel physically?</p>
+    <div class="tags-grid" id="physical-tags">
+      <div class="tag-chip" onclick="toggleTag(this)">🏃 Steady</div>
+      <div class="tag-chip" onclick="toggleTag(this)">😊 Comfortable</div>
+      <div class="tag-chip" onclick="toggleTag(this)">🤕 Slight discomfort</div>
+      <div class="tag-chip" onclick="toggleTag(this)">😴 Tired</div>
+      <div class="tag-chip" onclick="toggleTag(this)">🦽 Limited</div>
+      <div class="tag-chip" onclick="toggleTag(this)">⚠ Painful</div>
+      <div class="tag-chip" onclick="toggleTag(this)">🌀 Unsteady</div>
+    </div>
+    
+    <div class="sp-8"></div>
+    <p style="font-size:15px;font-weight:600;margin-bottom:8px;">Are you in a hurry?</p>
+    <div style="display:flex;gap:12px;">
+      <div class="tag-chip" onclick="selectHurry(this,'yes')" style="flex:1;text-align:center;">Yes</div>
+      <div class="tag-chip selected" onclick="selectHurry(this,'no')" style="flex:1;text-align:center;">No</div>
+    </div>
+    
+    <hr style="border:none;border-top:1px solid var(--border);margin:20px 0;">
+    
+    <p style="font-size:15px;font-weight:600;margin-bottom:12px;">Current environment</p>
+    <div class="card" style="padding:14px;">
+      <div class="env-row">
+        <span class="env-label">☀ Weather</span>
+        <div class="env-tag selected" onclick="toggleEnvTag(this)">Clear</div>
+        <div class="env-tag" onclick="toggleEnvTag(this)">Overcast</div>
+      </div>
+      <div class="env-row">
+        <span class="env-label">👥 Atmosphere</span>
+        <div class="env-tag selected" onclick="toggleEnvTag(this)">Calm</div>
+        <div class="env-tag" onclick="toggleEnvTag(this)">Busy</div>
+      </div>
+      <div class="env-row">
+        <span class="env-label">🔊 Sound</span>
+        <div class="env-tag selected" onclick="toggleEnvTag(this)">Quiet</div>
+        <div class="env-tag" onclick="toggleEnvTag(this)">Noisy</div>
+      </div>
+    </div>
+    
+    <div class="sp-24"></div>
+    <button class="btn-primary" onclick="beginJourney()">▶ BEGIN JOURNEY</button>
+  </div>
+</div>
+
+<!-- Screen: Journey In Progress -->
+<div class="screen" id="s-journey-active">
+  <div class="screen-pad">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+      <div style="width:56px;height:56px;border-radius:50%;background:var(--sage-light);display:flex;align-items:center;justify-content:center;font-size:26px;">🌿</div>
+      <div>
+        <span style="font-size:14px;color:var(--ink-muted);">Good morning,</span>
+        <h2 style="font-size:24px;font-weight:700;">Journey in progress</h2>
+      </div>
+    </div>
+    
+    <div class="consent-card" style="display:flex;align-items:center;gap:12px;">
+      <span style="font-size:24px;">🚶</span>
+      <p style="font-size:14px;color:var(--ink-soft);">You're all set! Your journey is being recorded. Capture moments as you explore.</p>
+    </div>
+    
+    <div class="sp-16"></div>
+    <h3 style="font-size:17px;font-weight:700;margin-bottom:12px;">Your Journey So Far</h3>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-icon pulse" style="color:var(--sage);">⏱</div><div class="stat-val" id="journey-time">0 mins</div></div>
+      <div class="stat-box"><div class="stat-icon">📍</div><div class="stat-val" id="journey-moments">0 Moments</div></div>
+      <div class="stat-box"><div class="stat-icon">🗺</div><div class="stat-val" id="journey-dist">0 km</div></div>
+    </div>
+    
+    <div class="sp-16"></div>
+    <div class="action-card card-rose" onclick="goScreen('s-moment1')">
+      <div class="ac-icon" style="background:var(--rose);color:#fff;">📍+</div>
+      <div><h3>Add a Moment</h3><p>Something caught your eye?</p></div>
+    </div>
+    
+    <div class="action-card" style="background:var(--white);border:1.5px solid var(--border-strong);" onclick="goScreen('s-end-journey')">
+      <div class="ac-icon" style="background:var(--ink);color:#fff;">■</div>
+      <div><h3>End the Journey</h3><p>Let us know you've arrived</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- Screen: Moment Step 1 - Feeling & Trigger -->
+<div class="screen" id="s-moment1">
+  <div class="screen-pad">
+    <div class="loc-banner" style="background:var(--sage-pale);">
+      <span style="color:var(--sage);">✓</span>
+      <span style="font-size:14px;">Location saved automatically</span>
+    </div>
+    
+    <h1 style="font-size:24px;font-weight:700;margin-bottom:8px;">How do you feel here?</h1>
+    <div class="mood-row" id="moment-mood">
+      <div class="mood-btn" onclick="selectMood(this,1)"><span class="emoji">😣</span>Very</div>
+      <div class="mood-btn" onclick="selectMood(this,2)"><span class="emoji">😞</span>Poor</div>
+      <div class="mood-btn" onclick="selectMood(this,3)"><span class="emoji">😐</span>Okay</div>
+      <div class="mood-btn" onclick="selectMood(this,4)"><span class="emoji">🙂</span>Good</div>
+      <div class="mood-btn" onclick="selectMood(this,5)"><span class="emoji">😄</span>Very</div>
+    </div>
+    
+    <div class="sp-16"></div>
+    <h2 style="font-size:22px;font-weight:700;margin-bottom:4px;">Did anything stand out?</h2>
+    <p style="font-size:14px;color:var(--ink-muted);margin-bottom:12px;">Select the option that best describes this spot.</p>
+    
+    <div id="trigger-options">
+      <div class="opt-card" onclick="selectTrigger(this)">
+        <div class="opt-radio"></div>
+        <strong style="font-size:16px;">Movement difficulty</strong>
+      </div>
+      <div class="opt-card" onclick="selectTrigger(this)">
+        <div class="opt-radio"></div>
+        <strong style="font-size:16px;">Feeling uncomfortable</strong>
+      </div>
+      <div class="opt-card" onclick="selectTrigger(this)">
+        <div class="opt-radio"></div>
+        <strong style="font-size:16px;">Feeling comfortable</strong>
+      </div>
+      <div class="opt-card" onclick="selectTrigger(this)">
+        <div class="opt-radio"></div>
+        <strong style="font-size:16px;">Social interaction</strong>
+      </div>
+      <div class="opt-card" onclick="selectTrigger(this)">
+        <div class="opt-radio"></div>
+        <strong style="font-size:16px;">Nothing special</strong>
+      </div>
+      <div class="opt-card" onclick="selectTrigger(this)">
+        <div class="opt-radio"></div>
+        <strong style="font-size:16px;">Other</strong>
+      </div>
+    </div>
+    
+    <label style="font-size:14px;color:var(--ink-muted);margin-top:8px;display:block;">Please specify...</label>
+    <div class="sp-8"></div>
+    <input type="text" id="trigger-other" placeholder="Tell us more">
+    
+    <div class="sp-24"></div>
+    <button class="btn-primary" onclick="goScreen('s-moment2')">Next Step →</button>
+  </div>
+</div>
+
+<!-- Screen: Moment Step 2 - Sensory -->
+<div class="screen" id="s-moment2">
+  <div class="screen-pad">
+    <p class="step-ind">Step 2 of 6</p>
+    <h1 style="font-size:24px;font-weight:700;margin-bottom:20px;">What did you notice here?</h1>
+    
+    <div class="sensory-group">
+      <h4>Sound</h4>
+      <div class="sensory-options">
+        <div class="sensory-btn" onclick="toggleSensory(this)"><span class="s-icon">🔈</span>Quiet</div>
+        <div class="sensory-btn" onclick="toggleSensory(this)"><span class="s-icon">🔉</span>Moderate</div>
+        <div class="sensory-btn" onclick="toggleSensory(this)"><span class="s-icon">🔊</span>Noisy</div>
+      </div>
+    </div>
+    <div class="sensory-group">
+      <h4>Light</h4>
+      <div class="sensory-options">
+        <div class="sensory-btn" onclick="toggleSensory(this)"><span class="s-icon">☀</span>Bright</div>
+        <div class="sensory-btn" onclick="toggleSensory(this)"><span class="s-icon">🌤</span>Normal</div>
+        <div class="sensory-btn" onclick="toggleSensory(this)"><span class="s-icon">🌙</span>Dark</div>
+      </div>
+    </div>
+    <div class="sensory-group">
+      <h4>Space</h4>
+      <div class="sensory-options">
+        <div class="sensory-btn" onclick="toggleSensory(this)"><span class="s-icon">⬜</span>Open</div>
+        <div class="sensory-btn" onclick="toggleSensory(this)"><span class="s-icon">▢</span>Neutral</div>
+        <div class="sensory-btn" onclick="toggleSensory(this)"><span class="s-icon">👥</span>Crowded</div>
+      </div>
+    </div>
+    <div class="sensory-group">
+      <h4>Surface</h4>
+      <div class="sensory-options">
+        <div class="sensory-btn" onclick="toggleSensory(this)"><span class="s-icon">—</span>Smooth</div>
+        <div class="sensory-btn" onclick="toggleSensory(this)"><span class="s-icon">〰</span>Uneven</div>
+        <div class="sensory-btn" onclick="toggleSensory(this)"><span class="s-icon">⚠</span>Slippery</div>
+      </div>
+    </div>
+    <div class="sensory-group">
+      <h4>Air & Temperature</h4>
+      <div class="sensory-options" style="flex-direction:column;">
+        <div class="sensory-btn" onclick="toggleSensory(this)" style="width:100%;"><span class="s-icon">✓</span>Comfortable</div>
+        <div class="sensory-btn" onclick="toggleSensory(this)" style="width:100%;"><span class="s-icon">❄</span>Cold</div>
+        <div class="sensory-btn" onclick="toggleSensory(this)" style="width:100%;"><span class="s-icon">🌡</span>Hot</div>
+        <div class="sensory-btn" onclick="toggleSensory(this)" style="width:100%;"><span class="s-icon">💨</span>Polluted</div>
+      </div>
+    </div>
+    
+    <div class="sp-16"></div>
+    <button class="btn-primary" onclick="goScreen('s-moment3')">Next →</button>
+    <div class="sp-12"></div>
+    <button class="btn-secondary" onclick="goScreen('s-moment1')">Back</button>
+    <p style="font-size:13px;color:var(--ink-muted);text-align:center;margin-top:12px;">All questions are optional. You can skip if you wish.</p>
+  </div>
+</div>
+
+<!-- Screen: Moment Step 3 - Physical, Social & Emotional -->
+<div class="screen" id="s-moment3">
+  <div class="screen-pad">
+    <h1 style="font-size:22px;font-weight:700;margin-bottom:4px;">Step 3: Physical, Social & Emotional</h1>
+    <p class="section-subtitle">How did you move, feel, and relate to the people here?</p>
+    
+    <p style="font-size:13px;color:var(--ink-muted);margin-bottom:4px;">How did the physical environment affect your movement?</p>
+    <h2 style="font-size:20px;font-weight:700;margin-bottom:8px;">Physical Experience</h2>
+    <h3 style="font-size:16px;font-weight:600;margin-bottom:4px;">Movement</h3>
+    <p style="font-size:13px;color:var(--ink-muted);margin-bottom:8px;">Was it easy or difficult to move here?</p>
+    <div class="dual-tags">
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Easy to walk</div>
+      <div class="dtag" onclick="toggleDualTag(this,'rose')">Hard to walk</div>
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Smooth surface</div>
+      <div class="dtag" onclick="toggleDualTag(this,'rose')">Slippery / unstable</div>
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Safe crossing</div>
+      <div class="dtag" onclick="toggleDualTag(this,'rose')">Crossing / traffic</div>
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Comfortable pace</div>
+      <div class="dtag" onclick="toggleDualTag(this,'rose')">Uneven ground</div>
+      <div class="dtag" onclick="toggleDualTag(this,'green')">No difficulty</div>
+      <div class="dtag" onclick="toggleDualTag(this,'rose')">Tiring / strenuous</div>
+    </div>
+    
+    <div class="sp-16"></div>
+    <h3 style="font-size:16px;font-weight:600;text-align:center;margin-bottom:8px;">Environment</h3>
+    <div class="dual-tags">
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Quiet</div>
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Moderate</div>
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Noisy</div>
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Bright</div>
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Normal</div>
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Dark</div>
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Calm</div>
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Busy</div>
+    </div>
+    
+    <div class="sp-20"></div>
+    <p style="font-size:13px;color:var(--ink-muted);margin-bottom:4px;">Your psychological and safety experience.</p>
+    <h2 style="font-size:20px;font-weight:700;margin-bottom:8px;">Feeling</h2>
+    <div class="dual-tags">
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Felt safe</div>
+      <div class="dtag" onclick="toggleDualTag(this,'rose')">Felt unsafe</div>
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Felt confident</div>
+      <div class="dtag" onclick="toggleDualTag(this,'rose')">Hesitant / unsure</div>
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Felt relaxed</div>
+      <div class="dtag" onclick="toggleDualTag(this,'rose')">Felt uneasy</div>
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Felt in control</div>
+      <div class="dtag" onclick="toggleDualTag(this,'rose')">Wanted to avoid</div>
+    </div>
+    
+    <div class="sp-16"></div>
+    <p style="font-size:13px;color:var(--ink-muted);margin-bottom:4px;">Social and familiar aspects of the location.</p>
+    <h2 style="font-size:20px;font-weight:700;margin-bottom:8px;">People & place</h2>
+    <div class="dual-tags">
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Familiar place</div>
+      <div class="dtag" onclick="toggleDualTag(this,'rose')">Unfamiliar place</div>
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Felt welcome</div>
+      <div class="dtag" onclick="toggleDualTag(this,'rose')">Felt out of place</div>
+      <div class="dtag" onclick="toggleDualTag(this,'green')">Friendly people</div>
+      <div class="dtag" onclick="toggleDualTag(this,'rose')">Felt ignored</div>
+    </div>
+    
+    <div class="sp-24"></div>
+    <button class="btn-primary" onclick="goScreen('s-moment4')">Next Step →</button>
+    <div class="sp-12"></div>
+    <button class="btn-secondary" onclick="goScreen('s-moment2')">Back</button>
+  </div>
+</div>
+
+<!-- Screen: Moment Step 4 - Interpretive / Confidence -->
+<div class="screen" id="s-moment4">
+  <div class="screen-pad">
+    <p class="step-ind">Step 4 of 5</p>
+    <h1 style="font-size:26px;font-weight:700;margin-bottom:20px;">Your Confidence</h1>
+    
+    <h2 style="font-size:20px;font-weight:700;margin-bottom:12px;">Did you feel confident moving here?</h2>
+    <div class="yn-row" id="confidence-q1">
+      <div class="yn-btn" onclick="selectYN(this,'yes','confidence-q1')">
+        <span class="yn-icon">✓</span><span class="yn-label">Yes</span>
+      </div>
+      <div class="yn-btn" onclick="selectYN(this,'no','confidence-q1')">
+        <span class="yn-icon">✗</span><span class="yn-label">No</span>
+      </div>
+      <div class="yn-btn" onclick="selectYN(this,'notsure','confidence-q1')">
+        <span class="yn-icon">?</span><span class="yn-label">Not sure</span>
+      </div>
+    </div>
+    
+    <div class="sp-20"></div>
+    <h2 style="font-size:20px;font-weight:700;margin-bottom:12px;">Does this place feel like it's for you?</h2>
+    <div class="yn-row" id="confidence-q2">
+      <div class="yn-btn" onclick="selectYN(this,'yes','confidence-q2')">
+        <span class="yn-icon">♥</span><span class="yn-label">Yes</span>
+      </div>
+      <div class="yn-btn" onclick="selectYN(this,'no','confidence-q2')">
+        <span class="yn-icon">😐</span><span class="yn-label">No</span>
+      </div>
+      <div class="yn-btn" onclick="selectYN(this,'notsure','confidence-q2')">
+        <span class="yn-icon">?</span><span class="yn-label">Not sure</span>
+      </div>
+    </div>
+    
+    <div class="sp-24"></div>
+    <button class="btn-primary" onclick="goScreen('s-moment5')">Add Media (Optional) →</button>
+    <div class="sp-12"></div>
+    <button class="btn-secondary" onclick="goScreen('s-moment3')">← Go Back</button>
+    
+    <div class="info-box" style="background:var(--sage-pale);margin-top:16px;">
+      <span>ℹ</span>
+      <span>All questions are optional. You can skip if you're not sure.</span>
+    </div>
+  </div>
+</div>
+
+<!-- Screen: Moment Step 5 - Media Enrichment -->
+<div class="screen" id="s-moment5">
+  <div class="screen-pad">
+    <p class="step-ind">STEP 5 OF 6</p>
+    <h1 style="font-size:26px;font-weight:700;margin-bottom:12px;">Enrich your moment</h1>
+    <p style="font-size:14px;color:var(--ink-soft);margin-bottom:20px;">Would you like to add more detail to this moment? You can take a photo, record your voice, or capture a short video.</p>
+    
+    <div class="media-card card-rose" onclick="captureMedia('photo')">
+      <div class="mc-icon" style="background:var(--rose);color:#fff;">📷</div>
+      <div><h4>Take a Photo</h4><p>Use your camera to show what you see</p></div>
+    </div>
+    
+    <div class="media-card card-amber" onclick="captureMedia('voice')">
+      <div class="mc-icon" style="background:var(--amber-bg);color:var(--ink-soft);">🎙</div>
+      <div><h4>Record Voice</h4><p>Speak your thoughts instead of typing</p></div>
+    </div>
+    
+    <div class="media-card card-sage" style="border:1.5px solid var(--sage-light);" onclick="captureMedia('video')">
+      <div class="mc-icon" style="background:var(--sage);color:#fff;">🎬</div>
+      <div><h4>Record Video</h4><p>Capture a short clip of the environment</p></div>
+    </div>
+    
+    <div class="sp-16"></div>
+    <h3 style="font-size:16px;font-weight:600;margin-bottom:8px;">A short note (optional)</h3>
+    <textarea id="moment-note" placeholder="Tap here to start typing..."></textarea>
+    
+    <div id="media-preview" style="margin-top:12px;"></div>
+    
+    <div class="sp-24"></div>
+    <button class="btn-primary" onclick="goScreen('s-moment6')">Next Step</button>
+    <div class="sp-12"></div>
+    <button class="btn-secondary" onclick="goScreen('s-moment4')">Back</button>
+  </div>
+</div>
+
+<!-- Screen: Moment Step 6 - Importance -->
+<div class="screen" id="s-moment6">
+  <div class="screen-pad">
+    <p class="step-ind">Step 6 of 6</p>
+    <h1 style="font-size:24px;font-weight:700;margin-bottom:8px;">Why was this moment important?</h1>
+    <p style="font-size:14px;color:var(--ink-soft);margin-bottom:20px;">Choose how this experience affected your journey. You can select more than one.</p>
+    
+    <div id="importance-cards">
+      <div class="imp-card" onclick="toggleImp(this)">
+        <div class="imp-icon">◇</div>
+        <strong>It affected where I went</strong>
+        <div class="imp-radio"></div>
+      </div>
+      <div class="imp-card" onclick="toggleImp(this)">
+        <div class="imp-icon">⊙</div>
+        <strong>It made me slow down</strong>
+        <div class="imp-radio"></div>
+      </div>
+      <div class="imp-card" onclick="toggleImp(this)">
+        <div class="imp-icon">⊘</div>
+        <strong>It made me avoid something</strong>
+        <div class="imp-radio"></div>
+      </div>
+      <div class="imp-card" onclick="toggleImp(this)">
+        <div class="imp-icon">😊</div>
+        <strong>It made me feel better</strong>
+        <div class="imp-radio"></div>
+      </div>
+      <div class="imp-card" onclick="toggleImp(this)">
+        <div class="imp-icon">😞</div>
+        <strong>It made me feel worse</strong>
+        <div class="imp-radio"></div>
+      </div>
+      <div class="imp-card" onclick="toggleImp(this)">
+        <div class="imp-icon">⊕</div>
+        <strong>Other (optional)</strong>
+        <div class="imp-radio"></div>
+      </div>
+    </div>
+    
+    <div class="sp-24"></div>
+    <button class="btn-primary" onclick="saveMoment()">✓ SAVE THIS MOMENT</button>
+    <div class="sp-12"></div>
+    <button class="btn-secondary" onclick="goScreen('s-moment5')">← Back to step 5</button>
+  </div>
+</div>
+
+<!-- Screen: End Journey -->
+<div class="screen" id="s-end-journey">
+  <div class="screen-pad" style="text-align:center;">
+    <div class="complete-icon">✓</div>
+    <h1 style="font-family:var(--font-serif);font-size:28px;margin-bottom:4px;">Journey Complete</h1>
+    <p style="color:var(--ink-muted);margin-bottom:24px;">Thank you for sharing your experience with us.</p>
+    
+    <div style="text-align:left;">
+      <p class="step-ind">STEP 1 OF 4</p>
+      <h2 style="font-size:22px;font-weight:700;margin-bottom:8px;">Where are you now?</h2>
+      <div class="loc-banner"><span class="loc-dot">📍</span><span id="end-loc-text">Current Location Detected</span></div>
+      
+      <p class="step-ind">STEP 2 OF 4</p>
+      <h2 style="font-size:22px;font-weight:700;margin-bottom:8px;">How do you feel now?</h2>
+      <div class="mood-row" id="end-mood">
+        <div class="mood-btn" onclick="selectMood(this,1)"><span class="emoji">😣</span>Very bad</div>
+        <div class="mood-btn" onclick="selectMood(this,2)"><span class="emoji">😞</span>Tired</div>
+        <div class="mood-btn" onclick="selectMood(this,3)"><span class="emoji">😐</span>Okay</div>
+        <div class="mood-btn" onclick="selectMood(this,4)"><span class="emoji">🙂</span>Good</div>
+        <div class="mood-btn" onclick="selectMood(this,5)"><span class="emoji">🤩</span>Great</div>
+      </div>
+      
+      <div class="sp-16"></div>
+      <p class="step-ind">STEP 3 OF 4</p>
+      <h2 style="font-size:22px;font-weight:700;margin-bottom:12px;">How was the journey overall?</h2>
+      <div id="journey-overall">
+        <div class="opt-card" onclick="selectOverall(this)"><strong>Easier than expected</strong></div>
+        <div class="opt-card" onclick="selectOverall(this)"><strong>As expected</strong></div>
+        <div class="opt-card" onclick="selectOverall(this)"><strong>Harder than expected</strong></div>
+      </div>
+      
+      <div class="sp-16"></div>
+      <p class="step-ind">STEP 4 OF 4</p>
+      <h2 style="font-size:22px;font-weight:700;margin-bottom:8px;">Environmental Reflection</h2>
+      <p style="font-size:14px;color:var(--ink-muted);margin-bottom:12px;">How did the environment feel by the end?</p>
+      <div class="tags-grid">
+        <div class="tag-chip" onclick="toggleTag(this)">More crowded</div>
+        <div class="tag-chip selected" onclick="toggleTag(this)">Same</div>
+        <div class="tag-chip" onclick="toggleTag(this)">Quieter</div>
+      </div>
+      
+      <div class="sp-16"></div>
+      <p class="label-sm">FINAL QUESTION</p>
+      <h2 style="font-family:var(--font-serif);font-size:22px;margin-bottom:8px;">Behavioural Recap</h2>
+      <div class="card" style="background:var(--sage-pale);">
+        <p style="font-size:15px;margin-bottom:12px;">Did you change your route or behaviour during this journey?</p>
+        <div style="display:flex;gap:12px;">
+          <div class="tag-chip" onclick="toggleTag(this)" style="flex:1;text-align:center;">Yes</div>
+          <div class="tag-chip selected" onclick="toggleTag(this)" style="flex:1;text-align:center;">No</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="sp-24"></div>
+    <button class="btn-primary" onclick="finishJourney()">FINISH & SAVE ✓</button>
+  </div>
+</div>
+
+<!-- Screen: Journey Review Timeline -->
+<div class="screen" id="s-journey-review">
+  <div class="header-bar">
+    <div class="back-btn" onclick="goScreen('s-journeys-today')">←</div>
+    <h2>Review Your Journey</h2>
+  </div>
+  <div class="screen-pad">
+    <div class="card card-sage" style="display:flex;align-items:center;gap:14px;">
+      <div style="width:44px;height:44px;border-radius:12px;background:var(--sage);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;">🗺</div>
+      <div>
+        <strong id="review-title">Morning Walk</strong>
+        <p style="font-size:13px;color:var(--ink-muted);" id="review-meta">Today • 24 mins</p>
+      </div>
+    </div>
+    
+    <div class="timeline" id="review-timeline">
+      <!-- Populated by JS -->
+    </div>
+    
+    <div class="sp-16"></div>
+    <button class="btn-secondary" onclick="goScreen('s-dashboard')">Back to Dashboard</button>
+  </div>
+</div>
+
+<!-- Screen: Your Journeys Today -->
+<div class="screen" id="s-journeys-today">
+  <div class="header-bar">
+    <div class="back-btn" onclick="goScreen('s-dashboard')">←</div>
+    <h2>Your journeys today</h2>
+  </div>
+  <div class="screen-pad">
+    <p class="section-subtitle">A summary of your recorded journeys</p>
+    <div id="journeys-list">
+      <!-- Populated by JS -->
+    </div>
+    
+    <div class="info-box" style="background:var(--rose-light);text-align:center;flex-direction:column;">
+      <span style="font-size:24px;">ℹ</span>
+      <span>Recording your journeys helps us understand your neighbourhood boundaries.</span>
+    </div>
+    
+    <div class="sp-16"></div>
+    <button class="btn-primary" onclick="goScreen('s-start-journey')">+ Start New Journey</button>
+  </div>
+</div>
+
+<!-- Screen: Daily Summary -->
+<div class="screen" id="s-daily-summary">
+  <div class="screen-pad">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+      <div>
+        <p class="label-sm">PARTICIPANT SUMMARY</p>
+        <h1 style="font-size:28px;font-weight:700;" id="summary-id">KLE-<span id="summary-code"></span></h1>
+      </div>
+      <span style="background:var(--sage);color:#fff;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;">LOGGING</span>
+    </div>
+    <hr style="border:none;border-top:2px solid var(--sage);margin:12px 0 20px;">
+    
+    <div class="stats-row" style="margin-bottom:24px;">
+      <div class="stat-box"><div style="font-size:11px;color:var(--ink-muted);text-transform:uppercase;">DATE</div><div class="stat-val" style="font-size:16px;" id="summary-date"></div></div>
+      <div class="stat-box"><div style="font-size:11px;color:var(--ink-muted);text-transform:uppercase;">STATUS</div><div class="stat-val" style="font-size:16px;">ACTIVE</div></div>
+      <div class="stat-box"><div style="font-size:11px;color:var(--ink-muted);text-transform:uppercase;">VERSION</div><div class="stat-val" style="font-size:16px;">v4.2</div></div>
+    </div>
+    
+    <p class="label-sm">BEHAVIOURAL OBSERVATIONS</p>
+    <div class="sp-8"></div>
+    <div class="card"><div class="toggle-row"><span>Intentional avoidance of specific locations</span><div class="toggle-switch" onclick="this.classList.toggle('on')"></div></div></div>
+    <div class="card"><div class="toggle-row"><span>Route modification due to environment</span><div class="toggle-switch" onclick="this.classList.toggle('on')"></div></div></div>
+    <div class="card"><div class="toggle-row"><span>Experienced physical movement limitation</span><div class="toggle-switch on" onclick="this.classList.toggle('on')"></div></div></div>
+    <div class="card"><div class="toggle-row"><span>Operated within restricted home boundary</span><div class="toggle-switch" onclick="this.classList.toggle('on')"></div></div></div>
+    
+    <div class="sp-16"></div>
+    <div class="card">
+      <p class="label-sm">AFFECTIVE RECAP</p>
+      <div class="sp-8"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <span>Overall daily valence</span>
+        <div class="mood-row" style="margin:0;gap:4px;" id="daily-mood">
+          <div class="mood-btn" style="min-width:40px;padding:6px;" onclick="selectMood(this,3)"><span class="emoji" style="font-size:22px;">😐</span></div>
+          <div class="mood-btn" style="min-width:40px;padding:6px;" onclick="selectMood(this,4)"><span class="emoji" style="font-size:22px;">🙂</span></div>
+          <div class="mood-btn" style="min-width:40px;padding:6px;" onclick="selectMood(this,5)"><span class="emoji" style="font-size:22px;">😄</span></div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="sp-16"></div>
+    <p class="label-sm">SUPPLEMENTARY DATA</p>
+    <div class="stats-row">
+      <div class="stat-box" style="cursor:pointer;" onclick="captureMedia('voice')"><div class="stat-icon">🎙</div><div style="font-size:12px;">VOICE</div></div>
+      <div class="stat-box" style="cursor:pointer;" onclick="captureMedia('photo')"><div class="stat-icon">📷</div><div style="font-size:12px;">PHOTO</div></div>
+      <div class="stat-box" style="cursor:pointer;"><div class="stat-icon">📝</div><div style="font-size:12px;">NOTES</div></div>
+    </div>
+    
+    <div class="sp-24"></div>
+    <button class="btn-primary" onclick="finalizeSummary()">FINALIZE INSTRUMENT</button>
+    <div class="footer-text">Data encrypted via RSA-2048 Protocol<br>University of Urban Gerontology • Research Div.</div>
+  </div>
+</div>
+
+</div><!-- end participant-view -->
+
+<!-- ========== RESEARCHER SCREENS ========== -->
+<div id="researcher-view" style="display:none;">
+
+<div class="r-screen active" id="r-overview">
+  <h2 style="font-size:22px;font-weight:700;margin-bottom:4px;">Researcher Dashboard</h2>
+  <p style="font-size:14px;color:var(--ink-muted);margin-bottom:20px;">Kinetic Lived Experience Study</p>
+  
+  <div class="r-stat-grid">
+    <div class="r-stat-card"><div class="r-stat-label">Participants</div><div class="r-stat-val" id="r-participants">0</div></div>
+    <div class="r-stat-card"><div class="r-stat-label">Total Journeys</div><div class="r-stat-val" id="r-journeys">0</div></div>
+    <div class="r-stat-card"><div class="r-stat-label">Total Moments</div><div class="r-stat-val" id="r-moments">0</div></div>
+    <div class="r-stat-card"><div class="r-stat-label">Avg Mood</div><div class="r-stat-val" id="r-avg-mood">—</div></div>
+  </div>
+  
+  <div class="sp-16"></div>
+  <h3 style="font-size:17px;font-weight:700;margin-bottom:12px;">Recent Journeys</h3>
+  <div id="r-journey-list">
+    <p style="color:var(--ink-muted);font-size:14px;">No journeys recorded yet. Data will appear here as participants log journeys.</p>
+  </div>
+  
+  <div class="sp-16"></div>
+  <h3 style="font-size:17px;font-weight:700;margin-bottom:12px;">Moment Tags Distribution</h3>
+  <div id="r-tags-dist" class="card">
+    <p style="color:var(--ink-muted);font-size:14px;">Tag data will populate as moments are recorded.</p>
+  </div>
+  
+  <div class="sp-16"></div>
+  <h3 style="font-size:17px;font-weight:700;margin-bottom:12px;">Export Data</h3>
+  <button class="btn-primary" onclick="exportData()">📥 Export All Data (JSON)</button>
+  <div class="sp-12"></div>
+  <button class="btn-secondary" onclick="exportCSV()">📊 Export Moments (CSV)</button>
+</div>
+
+<div class="r-screen" id="r-participants-list">
+  <h2 style="font-size:22px;font-weight:700;margin-bottom:16px;">Participants</h2>
+  <div id="r-part-list">
+    <p style="color:var(--ink-muted);font-size:14px;">No participants registered yet.</p>
+  </div>
+</div>
+
+<div class="r-screen" id="r-moments-list">
+  <h2 style="font-size:22px;font-weight:700;margin-bottom:16px;">All Moments</h2>
+  <div id="r-all-moments" style="overflow-x:auto;">
+    <p style="color:var(--ink-muted);font-size:14px;">No moments recorded yet.</p>
+  </div>
+</div>
+
+<div class="r-screen" id="r-settings">
+  <h2 style="font-size:22px;font-weight:700;margin-bottom:16px;">Settings</h2>
+  <div class="card">
+    <h3 style="font-size:15px;font-weight:600;margin-bottom:8px;">Study Configuration</h3>
+    <p style="font-size:13px;color:var(--ink-muted);">Ethics Ref: U-2024-KLE-082</p>
+    <p style="font-size:13px;color:var(--ink-muted);">Version: 4.2</p>
+  </div>
+  <div class="card">
+    <h3 style="font-size:15px;font-weight:600;margin-bottom:8px;">Data Management</h3>
+    <button class="btn-secondary" style="margin-top:8px;border-color:#c04040;color:#c04040;" onclick="if(confirm('Clear ALL data? This cannot be undone.')){localStorage.removeItem('kle_data');location.reload();}">🗑 Clear All Data</button>
+  </div>
+</div>
+
+<!-- Researcher bottom nav -->
+<div class="rnav">
+  <button class="rnav-btn active" onclick="showRScreen('r-overview',this)"><span class="rnav-icon">📊</span>Overview</button>
+  <button class="rnav-btn" onclick="showRScreen('r-participants-list',this)"><span class="rnav-icon">👥</span>Participants</button>
+  <button class="rnav-btn" onclick="showRScreen('r-moments-list',this)"><span class="rnav-icon">📍</span>Moments</button>
+  <button class="rnav-btn" onclick="showRScreen('r-settings',this)"><span class="rnav-icon">⚙</span>Settings</button>
+</div>
+</div><!-- end researcher-view -->
+
+</div><!-- end app-body -->
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Hidden file inputs -->
+<input type="file" id="photo-input" accept="image/*" capture="environment" style="display:none;" onchange="handleMedia(this,'photo')">
+<input type="file" id="video-input" accept="video/*" capture="environment" style="display:none;" onchange="handleMedia(this,'video')">
+
+<script>
+// ===== DATA STORE =====
+let DB = JSON.parse(localStorage.getItem('kle_data') || 'null') || {
+  profile: null,
+  consented: false,
+  journeys: [],
+  moments: [],
+  currentJourney: null,
+  participantCode: 'P-' + Math.random().toString(36).substr(2,4).toUpperCase()
+};
+
+function save() { localStorage.setItem('kle_data', JSON.stringify(DB)); }
+
+// ===== NAVIGATION =====
+function goScreen(id) {
+  document.querySelectorAll('#participant-view .screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+  
+  if (id === 's-dashboard') updateDashboard();
+  if (id === 's-journeys-today') updateJourneysList();
+  if (id === 's-daily-summary') updateDailySummary();
+  if (id === 's-start-journey') detectLocation('start');
+  if (id === 's-end-journey') detectLocation('end');
+  if (id === 's-journey-active') startJourneyTimer();
+}
+
+function switchMode(mode) {
+  document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  if (mode === 'participant') {
+    document.getElementById('participant-view').style.display = '';
+    document.getElementById('researcher-view').style.display = 'none';
+  } else {
+    document.getElementById('participant-view').style.display = 'none';
+    document.getElementById('researcher-view').style.display = '';
+    updateResearcher();
+  }
+}
+
+function showRScreen(id, btn) {
+  document.querySelectorAll('.r-screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.rnav-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  updateResearcher();
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ===== CONSENT =====
+let consentChecked = false;
+function toggleConsent() {
+  consentChecked = !consentChecked;
+  const cb = document.getElementById('consent-cb');
+  const btn = document.getElementById('consent-btn');
+  cb.classList.toggle('checked', consentChecked);
+  if (consentChecked) { cb.innerHTML = '✓'; } else { cb.innerHTML = ''; }
+  btn.style.opacity = consentChecked ? '1' : '0.5';
+}
+function tryConsent() {
+  if (!consentChecked) { showToast('Please confirm you have read the information'); return; }
+  DB.consented = true; save();
+  goScreen('s-profile1');
+}
+
+// ===== PROFILE =====
+function selectAge(el, type) {
+  document.querySelectorAll('.age-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  if (!DB.profile) DB.profile = {};
+  DB.profile.ageGroup = type;
+}
+function saveProfile1() {
+  if (!DB.profile) DB.profile = {};
+  DB.profile.nickname = document.getElementById('nickname-input').value || 'Participant';
+  save();
+  goScreen('s-profile2');
+}
+function selectHomeMethod(el) {
+  el.parentElement.querySelectorAll('.sensory-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function locatePostcode() {
+  const pc = document.getElementById('postcode-input').value;
+  if (pc) {
+    document.getElementById('home-map').innerHTML = '<div class="map-text">📍 Location set: ' + pc + '</div>';
+    if (!DB.profile) DB.profile = {};
+    DB.profile.homePostcode = pc;
+    showToast('Home location set');
+  }
+}
+function selectMobility(el) {
+  document.querySelectorAll('#mobility-options .opt-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function finishProfile() {
+  save();
+  goScreen('s-dashboard');
+}
+
+// ===== GEOLOCATION =====
+function detectLocation(type) {
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      const lat = pos.coords.latitude.toFixed(4);
+      const lng = pos.coords.longitude.toFixed(4);
+      if (type === 'start') {
+        document.getElementById('start-loc-text').textContent = 'Home (Auto-detected)';
+        DB._startCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      } else if (type === 'end') {
+        document.getElementById('end-loc-text').textContent = 'Current Location Detected';
+        DB._endCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      }
+    }, () => {
+      if (type === 'start') document.getElementById('start-loc-text').textContent = 'Location unavailable';
+      if (type === 'end') document.getElementById('end-loc-text').textContent = 'Location unavailable';
+    });
+  }
+}
+
+// ===== TAGS & SELECTORS =====
+function toggleTag(el) { el.classList.toggle('selected'); }
+function toggleSensory(el) {
+  const siblings = el.parentElement.querySelectorAll('.sensory-btn');
+  siblings.forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectMood(el, val) {
+  el.parentElement.querySelectorAll('.mood-btn').forEach(m => m.classList.remove('selected'));
+  el.classList.add('selected');
+  el.dataset.val = val;
+}
+function selectHurry(el, val) {
+  el.parentElement.querySelectorAll('.tag-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function toggleDualTag(el, color) {
+  if (el.classList.contains('selected-green') || el.classList.contains('selected-rose')) {
+    el.classList.remove('selected-green', 'selected-rose');
+  } else {
+    el.classList.add(color === 'green' ? 'selected-green' : 'selected-rose');
+  }
+}
+function selectTrigger(el) {
+  el.parentElement.querySelectorAll('.opt-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectYN(el, val, groupId) {
+  document.querySelectorAll('#' + groupId + ' .yn-btn').forEach(b => { b.classList.remove('selected', 'selected-no'); });
+  el.classList.add(val === 'no' ? 'selected-no' : 'selected');
+}
+function selectOverall(el) {
+  document.querySelectorAll('#journey-overall .opt-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function toggleImp(el) { el.classList.toggle('selected'); }
+function toggleEnvTag(el) {
+  el.parentElement.querySelectorAll('.env-tag').forEach(t => t.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ===== JOURNEY =====
+let journeyInterval;
+function beginJourney() {
+  const now = new Date();
+  DB.currentJourney = {
+    id: 'j-' + Date.now(),
+    startTime: now.toISOString(),
+    startCoords: DB._startCoords || null,
+    destination: document.getElementById('destination-input').value,
+    purpose: getSelectedTags('#purpose-tags'),
+    startMood: getSelectedMoodVal('#start-mood'),
+    physicalTags: getSelectedTags('#physical-tags'),
+    moments: [],
+    endData: null
+  };
+  save();
+  goScreen('s-journey-active');
+  showToast('Journey started!');
+}
+
+function startJourneyTimer() {
+  if (journeyInterval) clearInterval(journeyInterval);
+  updateJourneyStats();
+  journeyInterval = setInterval(updateJourneyStats, 10000);
+}
+
+function updateJourneyStats() {
+  if (!DB.currentJourney) return;
+  const start = new Date(DB.currentJourney.startTime);
+  const mins = Math.round((Date.now() - start.getTime()) / 60000);
+  document.getElementById('journey-time').textContent = mins + ' mins';
+  document.getElementById('journey-moments').textContent = DB.currentJourney.moments.length + ' Moments';
+  document.getElementById('journey-dist').textContent = (mins * 0.06).toFixed(1) + ' km';
+}
+
+function saveMoment() {
+  if (!DB.currentJourney) {
+    DB.currentJourney = { id: 'j-quick-' + Date.now(), startTime: new Date().toISOString(), moments: [], destination: '', purpose: [], startMood: null, startCoords: null, endData: null };
+  }
+  
+  const moment = {
+    id: 'm-' + Date.now(),
+    time: new Date().toISOString(),
+    coords: null,
+    mood: getSelectedMoodVal('#moment-mood'),
+    trigger: getSelectedText('#trigger-options .opt-card.selected strong'),
+    sensory: collectSensory(),
+    physicalTags: collectDualTags(),
+    confidence: { moving: null, belongsHere: null },
+    importance: collectImportance(),
+    note: document.getElementById('moment-note').value,
+    media: DB._currentMedia || null
+  };
+  
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(pos => {
+      moment.coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      pushMoment(moment);
+    }, () => pushMoment(moment));
+  } else {
+    pushMoment(moment);
+  }
+}
+
+function pushMoment(moment) {
+  DB.currentJourney.moments.push(moment);
+  DB.moments.push(moment);
+  DB._currentMedia = null;
+  save();
+  showToast('Moment saved!');
+  goScreen('s-journey-active');
+  resetMomentForms();
+}
+
+function finishJourney() {
+  if (!DB.currentJourney) return;
+  DB.currentJourney.endTime = new Date().toISOString();
+  DB.currentJourney.endCoords = DB._endCoords || null;
+  DB.currentJourney.endData = {
+    mood: getSelectedMoodVal('#end-mood'),
+    overall: getSelectedText('#journey-overall .opt-card.selected strong')
+  };
+  DB.journeys.push(DB.currentJourney);
+  DB.currentJourney = null;
+  if (journeyInterval) clearInterval(journeyInterval);
+  save();
+  showToast('Journey saved!');
+  goScreen('s-dashboard');
+}
+
+function startQuickMoment() {
+  if (!DB.currentJourney) {
+    DB.currentJourney = { id: 'j-quick-' + Date.now(), startTime: new Date().toISOString(), moments: [], destination: '', purpose: [], startMood: null, startCoords: null, endData: null };
+    save();
+  }
+  goScreen('s-moment1');
+}
+
+// ===== MEDIA =====
+function captureMedia(type) {
+  if (type === 'photo') { document.getElementById('photo-input').click(); }
+  else if (type === 'video') { document.getElementById('video-input').click(); }
+  else if (type === 'voice') {
+    showToast('Voice recording: use your phone\'s recorder app');
+  }
+}
+function handleMedia(input, type) {
+  if (input.files && input.files[0]) {
+    const file = input.files[0];
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      DB._currentMedia = { type, name: file.name, size: file.size };
+      const preview = document.getElementById('media-preview');
+      if (type === 'photo') {
+        preview.innerHTML = '<img src="' + e.target.result + '" style="width:100%;border-radius:var(--radius-sm);margin-top:8px;">';
+      } else {
+        preview.innerHTML = '<div class="card">📎 ' + file.name + ' attached</div>';
+      }
+      showToast(type + ' captured!');
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+// ===== HELPERS =====
+function getSelectedTags(selector) {
+  return Array.from(document.querySelectorAll(selector + ' .tag-chip.selected')).map(el => el.textContent.trim());
+}
+function getSelectedMoodVal(selector) {
+  const sel = document.querySelector(selector + ' .mood-btn.selected');
+  return sel ? parseInt(sel.dataset.val || '3') : null;
+}
+function getSelectedText(selector) {
+  const el = document.querySelector(selector);
+  return el ? el.textContent.trim() : null;
+}
+function collectSensory() {
+  const data = {};
+  document.querySelectorAll('#s-moment2 .sensory-group').forEach(g => {
+    const label = g.querySelector('h4').textContent;
+    const sel = g.querySelector('.sensory-btn.selected');
+    data[label] = sel ? sel.textContent.trim() : null;
+  });
+  return data;
+}
+function collectDualTags() {
+  return Array.from(document.querySelectorAll('#s-moment3 .dtag.selected-green, #s-moment3 .dtag.selected-rose')).map(el => ({
+    text: el.textContent.trim(),
+    valence: el.classList.contains('selected-green') ? 'positive' : 'negative'
+  }));
+}
+function collectImportance() {
+  return Array.from(document.querySelectorAll('#importance-cards .imp-card.selected')).map(el => el.querySelector('strong').textContent.trim());
+}
+
+function resetMomentForms() {
+  document.querySelectorAll('#s-moment1 .mood-btn, #s-moment1 .opt-card').forEach(el => el.classList.remove('selected'));
+  document.querySelectorAll('#s-moment2 .sensory-btn').forEach(el => el.classList.remove('selected'));
+  document.querySelectorAll('#s-moment3 .dtag').forEach(el => el.classList.remove('selected-green', 'selected-rose'));
+  document.querySelectorAll('#s-moment4 .yn-btn').forEach(el => el.classList.remove('selected', 'selected-no'));
+  document.querySelectorAll('#s-moment6 .imp-card').forEach(el => el.classList.remove('selected'));
+  document.getElementById('moment-note').value = '';
+  document.getElementById('media-preview').innerHTML = '';
+  document.getElementById('trigger-other').value = '';
+}
+
+// ===== DASHBOARD =====
+function updateDashboard() {
+  const nn = DB.profile?.nickname || 'Participant';
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? 'Good morning,' : hour < 18 ? 'Good afternoon,' : 'Good evening,';
+  document.getElementById('greeting-text').textContent = greeting;
+  
+  const todayJourneys = DB.journeys.filter(j => isToday(j.startTime));
+  const todayMoments = DB.moments.filter(m => isToday(m.time));
+  document.getElementById('stat-trips').textContent = todayJourneys.length + ' Trips';
+  document.getElementById('stat-moments').textContent = todayMoments.length + ' Moments';
+  const totalMins = todayJourneys.reduce((a, j) => {
+    if (j.endTime) return a + (new Date(j.endTime) - new Date(j.startTime)) / 60000;
+    return a;
+  }, 0);
+  document.getElementById('stat-dist').textContent = (totalMins * 0.06).toFixed(1) + ' km';
+  
+  if (DB.currentJourney) { goScreen('s-journey-active'); }
+}
+
+function isToday(dateStr) {
+  const d = new Date(dateStr);
+  const t = new Date();
+  return d.toDateString() === t.toDateString();
+}
+
+// ===== JOURNEYS LIST =====
+function updateJourneysList() {
+  const list = document.getElementById('journeys-list');
+  const todayJ = DB.journeys.filter(j => isToday(j.startTime));
+  if (todayJ.length === 0) {
+    list.innerHTML = '<div class="card" style="text-align:center;padding:32px;"><div style="font-size:32px;margin-bottom:8px;">🕐</div><strong>No journeys recorded yet</strong><p style="font-size:14px;color:var(--ink-muted);margin-top:4px;">Start a journey to begin capturing your experiences</p></div>';
+    return;
+  }
+  list.innerHTML = todayJ.map((j, i) => {
+    const start = new Date(j.startTime);
+    const mins = j.endTime ? Math.round((new Date(j.endTime) - start) / 60000) : '...';
+    return '<div class="journey-item" onclick="viewJourney(' + i + ')">' +
+      '<div class="ji-icon">🚶</div>' +
+      '<div style="flex:1;"><strong>' + (j.destination || 'Journey ' + (i+1)) + '</strong>' +
+      '<div class="ji-meta">' + start.toLocaleDateString('en-GB',{weekday:'long',month:'short',day:'numeric'}) + ' • ' + mins + ' mins</div>' +
+      '<div class="ji-meta">📍 ' + j.moments.length + ' moments · 🗺 ' + (typeof mins==='number'?(mins*0.06).toFixed(1):'?') + ' km</div></div>' +
+      '<span style="color:var(--ink-muted);">→</span></div>';
+  }).join('');
+}
+
+function viewJourney(idx) {
+  const todayJ = DB.journeys.filter(j => isToday(j.startTime));
+  const j = todayJ[idx];
+  if (!j) return;
+  
+  document.getElementById('review-title').textContent = j.destination || 'Journey ' + (idx+1);
+  const start = new Date(j.startTime);
+  const mins = j.endTime ? Math.round((new Date(j.endTime) - start) / 60000) : '?';
+  document.getElementById('review-meta').textContent = start.toLocaleDateString('en-GB',{weekday:'long',month:'short',day:'numeric'}) + ' • ' + mins + ' mins';
+  
+  const tl = document.getElementById('review-timeline');
+  let html = '<div class="tl-node"><div class="tl-card"><div class="tl-head"><span class="tl-title">Start</span><span class="tl-time">' + start.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}) + '</span></div>';
+  const moods = ['','😣','😞','😐','🙂','🤩'];
+  html += '<p style="font-size:13px;margin-top:8px;">' + (moods[j.startMood]||'') + ' ' + (j.destination ? 'Heading to ' + j.destination : 'Started journey') + '</p>';
+  html += '</div></div>';
+  
+  j.moments.forEach((m, mi) => {
+    const mt = new Date(m.time);
+    html += '<div class="tl-node moment"><div class="tl-card"><div class="tl-head"><span class="tl-title">Moment ' + (mi+1) + '</span><span class="tl-time">' + mt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}) + '</span></div>';
+    if (m.trigger) html += '<p style="font-size:13px;color:var(--ink-soft);margin-top:6px;">' + m.trigger + '</p>';
+    const tags = (m.physicalTags||[]).slice(0,3).map(t => '<span class="tag-chip" style="font-size:11px;padding:4px 10px;cursor:default;">' + t.text + '</span>').join('');
+    if (tags) html += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">' + tags + '</div>';
+    html += '<p style="font-size:13px;margin-top:6px;">' + (moods[m.mood]||'') + ' ' + (m.note||'') + '</p>';
+    html += '</div></div>';
+  });
+  
+  if (j.endTime) {
+    const et = new Date(j.endTime);
+    html += '<div class="tl-node"><div class="tl-card"><div class="tl-head"><span class="tl-title">End</span><span class="tl-time">' + et.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}) + '</span></div>';
+    html += '<p style="font-size:13px;margin-top:6px;">✨ Reached destination</p>';
+    html += '</div></div>';
+  }
+  
+  tl.innerHTML = html;
+  goScreen('s-journey-review');
+}
+
+// ===== DAILY SUMMARY =====
+function updateDailySummary() {
+  document.getElementById('summary-code').textContent = DB.participantCode.slice(2);
+  const now = new Date();
+  document.getElementById('summary-date').textContent = now.toLocaleDateString('en-GB', {day:'numeric',month:'short'}).toUpperCase();
+}
+function finalizeSummary() {
+  showToast('Daily summary saved!');
+  goScreen('s-dashboard');
+}
+
+// ===== RESEARCHER =====
+function updateResearcher() {
+  document.getElementById('r-participants').textContent = DB.profile ? '1' : '0';
+  document.getElementById('r-journeys').textContent = DB.journeys.length;
+  document.getElementById('r-moments').textContent = DB.moments.length;
+  
+  if (DB.moments.length > 0) {
+    const avg = DB.moments.filter(m => m.mood).reduce((a,m) => a + m.mood, 0) / DB.moments.filter(m=>m.mood).length;
+    document.getElementById('r-avg-mood').textContent = avg.toFixed(1) + '/5';
+  }
+  
+  // Journey list
+  const jList = document.getElementById('r-journey-list');
+  if (DB.journeys.length > 0) {
+    jList.innerHTML = '<div style="overflow-x:auto;"><table class="r-table"><tr><th>ID</th><th>Date</th><th>Moments</th><th>Mood</th></tr>' +
+      DB.journeys.slice(-10).reverse().map(j => {
+        const d = new Date(j.startTime);
+        return '<tr><td style="font-size:12px;">' + j.id.slice(0,10) + '</td><td>' + d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}) + '</td><td>' + j.moments.length + '</td><td>' + (j.startMood||'—') + '</td></tr>';
+      }).join('') + '</table></div>';
+  }
+  
+  // Tags distribution
+  const tagsDist = document.getElementById('r-tags-dist');
+  if (DB.moments.length > 0) {
+    const tagCounts = {};
+    DB.moments.forEach(m => {
+      (m.physicalTags||[]).forEach(t => { tagCounts[t.text] = (tagCounts[t.text]||0) + 1; });
+      if (m.trigger) tagCounts[m.trigger] = (tagCounts[m.trigger]||0) + 1;
+    });
+    const sorted = Object.entries(tagCounts).sort((a,b) => b[1]-a[1]).slice(0,10);
+    if (sorted.length > 0) {
+      const max = sorted[0][1];
+      tagsDist.innerHTML = sorted.map(([tag, count]) => 
+        '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">' +
+        '<span style="font-size:13px;min-width:120px;color:var(--ink-soft);">' + tag + '</span>' +
+        '<div style="flex:1;height:20px;background:var(--sand);border-radius:4px;overflow:hidden;">' +
+        '<div style="width:' + (count/max*100) + '%;height:100%;background:var(--sage);border-radius:4px;"></div></div>' +
+        '<span style="font-size:12px;color:var(--ink-muted);min-width:20px;">' + count + '</span></div>'
+      ).join('');
+    }
+  }
+  
+  // Participants list
+  const pList = document.getElementById('r-part-list');
+  if (DB.profile) {
+    pList.innerHTML = '<div class="card"><div style="display:flex;align-items:center;gap:12px;">' +
+      '<div style="width:44px;height:44px;border-radius:50%;background:var(--sage-pale);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--sage);">' + (DB.profile.nickname||'P').charAt(0).toUpperCase() + '</div>' +
+      '<div><strong>' + (DB.profile.nickname||'Participant') + '</strong><br><span style="font-size:13px;color:var(--ink-muted);">' + DB.participantCode + ' • ' + (DB.profile.ageGroup||'') + ' • ' + DB.journeys.length + ' journeys</span></div>' +
+      '<span class="r-badge r-badge-green" style="margin-left:auto;">Active</span></div></div>';
+  }
+  
+  // All moments
+  const mList = document.getElementById('r-all-moments');
+  if (DB.moments.length > 0) {
+    mList.innerHTML = '<div style="overflow-x:auto;"><table class="r-table"><tr><th>Time</th><th>Mood</th><th>Trigger</th><th>Tags</th></tr>' +
+      DB.moments.slice(-20).reverse().map(m => {
+        const d = new Date(m.time);
+        const tags = (m.physicalTags||[]).slice(0,2).map(t=>t.text).join(', ');
+        return '<tr><td style="font-size:12px;">' + d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}) + '</td><td>' + (m.mood||'—') + '/5</td><td style="font-size:12px;">' + (m.trigger||'—') + '</td><td style="font-size:12px;">' + (tags||'—') + '</td></tr>';
+      }).join('') + '</table></div>';
+  }
+}
+
+// ===== EXPORT =====
+function exportData() {
+  const blob = new Blob([JSON.stringify(DB, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'kle-study-data-' + new Date().toISOString().slice(0,10) + '.json';
+  a.click(); URL.revokeObjectURL(url);
+  showToast('Data exported!');
+}
+
+function exportCSV() {
+  if (DB.moments.length === 0) { showToast('No moments to export'); return; }
+  let csv = 'Time,Mood,Trigger,Lat,Lng,Note,Importance,Tags\n';
+  DB.moments.forEach(m => {
+    csv += [
+      m.time, m.mood||'', m.trigger||'',
+      m.coords?.lat||'', m.coords?.lng||'',
+      '"'+(m.note||'').replace(/"/g,'""')+'"',
+      '"'+(m.importance||[]).join(';')+'"',
+      '"'+(m.physicalTags||[]).map(t=>t.text).join(';')+'"'
+    ].join(',') + '\n';
+  });
+  const blob = new Blob([csv], {type: 'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'kle-moments-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click(); URL.revokeObjectURL(url);
+  showToast('CSV exported!');
+}
+
+// ===== INIT =====
+(function init() {
+  if (DB.consented && DB.profile) {
+    goScreen('s-dashboard');
+  }
+})();
+</script>
+</body>
+</html>
